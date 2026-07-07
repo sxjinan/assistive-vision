@@ -1,0 +1,368 @@
+app:
+  name: assistive_vision_dual_model
+  output_dir: outputs
+  log_jsonl: true
+  save_debug_images: true
+
+runtime:
+  dpu_yolo_backend: k1_spacemit_ort
+  async_road: true
+  camera:
+    source: usb_v4l2
+    device: /dev/video20
+    width: 640
+    height: 480
+    fps: 30
+    pixel_format: MJPG
+    warmup_reads: 2
+  display:
+    backend: gst
+    fullscreen: false
+    width: 800
+    height: 480
+    gain: 1.0
+    beta: 0
+    debug_overlay: false
+    force_full_repaint: true
+    max_road_box_area_ratio: 0.85
+    gst_sink: auto
+    gst_pipeline: null
+    gst_scale: stretch
+    framebuffer: /dev/fb0
+    scale: fit
+    kms_device: /dev/dri/card1
+    kms_helper: board_deploy/k1_muse_pro/kms_display_raw
+    kms_width: 800
+    kms_height: 480
+    kms_scale: stretch
+  audio:
+    enabled: false
+    device: auto
+    card: -1
+    volume: 12
+    timeout_sec: 12.0
+    espeak_voice: cmn-latn-pinyin
+    espeak_speed: 130
+    startup_text: ""
+    expire_sec: 8.0
+    wav_gain: 0.25
+    caption_delay_sec: 0.2
+    prompt_manifest: assets/audio_prompts/manifest.json
+    prefer_prompt_assets: true
+  navigation:
+    # Optional offline-map navigation. Keep disabled for the original
+    # three-model visual announcement behavior.
+    enabled: false
+    # When enabled, read navigation status from this JSON file. The visual app
+    # appends destination distance and may speak navigation at the lowest priority.
+    target_status_json: null
+    target_distance_m: null
+
+models:
+  road:
+    name: road_model
+    backend: onnx_segformer
+    reference_config: ../assistive_vision/config/pipeline_segformer_b0.yaml
+    prefer_local_hf_cache: true
+    hf_local_model_path: /home/sx/assistive_vision/models/segformer_b0_ade
+    hf_cache_dir: null
+    model: /home/sx/assistive_vision_k1_models/road_segformer/segformer_b0_ade_256_mask.onnx
+    labels_config: /home/sx/assistive_vision_k1_models/road_segformer/config.json
+    providers: ["CPUExecutionProvider"]
+    num_threads: 2
+    input_size: 256
+    min_area_ratio: 0.01
+    min_component_pixels: 400
+    max_components_per_label: 2
+    raw_source: onnx_segformer_k1_cpu
+    default_period_sec: 20.0
+  traffic_crosswalk:
+    name: traffic_crosswalk_model
+    backend: k1_spacemit_ort
+    worker_binary: /home/sx/assistive_vision_k1_runtime/src/build/k1_yolo_int8_worker
+    model: /home/sx/assistive_vision_k1_models/quant/traffic_crosswalk/traffic_crosswalk_int8.onnx
+    labels: /home/sx/assistive_vision_k1_runtime/labels/traffic_crosswalk.txt
+    preset: traffic_crosswalk
+    provider: spacemit
+    conf_thres: 0.25
+    iou_thres: 0.45
+    warmup: 0
+    repeat: 1
+    run_name: k1_traffic_crosswalk
+    raw_source: k1_spacemit_traffic_crosswalk_int8
+    default_slow_period_sec: 2.5
+    default_fast_period_sec: 0.8
+  obstacle:
+    name: obstacle_yolo_model
+    backend: k1_spacemit_ort
+    worker_binary: /home/sx/assistive_vision_k1_runtime/src/build/k1_yolo_int8_worker
+    model: /home/sx/assistive_vision_k1_models/quant/obstacle_yolo/obstacle_yolo_int8.onnx
+    labels: /home/sx/assistive_vision_k1_runtime/labels/obstacle_yolo.txt
+    preset: obstacle_yolo
+    provider: spacemit
+    conf_thres: 0.25
+    iou_thres: 0.45
+    warmup: 0
+    repeat: 1
+    run_name: k1_obstacle_yolo
+    raw_source: k1_spacemit_obstacle_yolo_int8
+
+classes:
+  road: vehicle_area
+  walkway: pedestrian_area
+  crosswalk: crossing_area
+  red_light: stop_signal
+  green_light: go_signal_candidate
+  unknown_light: uncertain_signal
+  yellow_light: caution_signal
+  obstacle: passive_or_static_hazard
+  person: active_dynamic_object
+
+area_conflicts:
+  enabled: true
+  # Higher-priority pedestrian semantics explain only their overlapping path-ROI area.
+  # This keeps raw detections visible while preventing weak embedded road/walkway
+  # fragments from directly becoming navigation events.
+  priorities:
+    road: 10
+    walkway: 20
+    crosswalk: 30
+  min_coverer_target_overlap: 0.10
+  min_coverer_path_coverage: 0.02
+
+region:
+  path_roi:
+    top_y: 0.55
+    top_width: 0.30
+    bottom_width: 0.80
+  zones:
+    far_y: 0.55
+    mid_y: 0.78
+  crosswalk:
+    min_path_overlap: 0.20
+  walkway:
+    min_path_overlap: 0.25
+  road:
+    min_path_overlap: 0.25
+
+temporal:
+  bbox_ema_alpha: 0.70
+  confidence_ema_alpha: 0.80
+  iou_match_threshold: 0.30
+  classes:
+    crosswalk:
+      confirm_hits: 1
+      min_confidence: 0.35
+      hold_sec: 4.0
+    red_light:
+      confirm_hits: 1
+      min_confidence: 0.40
+      hold_sec: 5.0
+    green_light:
+      confirm_hits: 1
+      min_confidence: 0.50
+      hold_sec: 2.0
+    unknown_light:
+      confirm_hits: 1
+      min_confidence: 0.40
+      hold_sec: 3.0
+    person:
+      confirm_hits: 1
+      # SegFormer pseudo detections use area ratio as confidence, not a YOLO probability.
+      min_confidence: 0.005
+      hold_sec: 2.5
+    obstacle:
+      confirm_hits: 1
+      # SegFormer pseudo detections use area ratio as confidence, not a YOLO probability.
+      min_confidence: 0.005
+      hold_sec: 2.5
+    road:
+      confirm_hits: 1
+      min_confidence: 0.01
+      hold_sec: 1.5
+    walkway:
+      confirm_hits: 1
+      min_confidence: 0.01
+      hold_sec: 1.5
+
+scheduler:
+  infer_time_guard_factor: 1.20
+  no_queue: true
+  one_model_per_loop: true
+  # During crossing, keep obstacle/person scanning as the main task while
+  # reviewing traffic lights/crosswalk context at a lower fixed cadence.
+  crossing_signal_review_period_sec: 1.00
+  execution_lanes:
+    road_model: arm
+    traffic_crosswalk_model: dpu_yolo
+    obstacle_yolo_model: dpu_yolo
+  traffic_attention:
+    enabled: true
+    # Layered traffic-model attention:
+    # crosswalk candidate < near/large crosswalk or signal only < crosswalk+signal pair.
+    candidate_period_sec: 1.20
+    near_period_sec: 0.70
+    signal_period_sec: 0.80
+    crosswalk_signal_period_sec: 0.35
+    # The first few seconds after a new crosswalk/signal appears need faster
+    # confirmation, but the boost decays so obstacle scanning is not starved.
+    fresh_window_sec: 2.50
+    fresh_candidate_period_sec: 0.75
+    fresh_near_period_sec: 0.50
+    fresh_signal_period_sec: 0.60
+    fresh_crosswalk_signal_period_sec: 0.35
+    near_box_area_ratio: 0.08
+    near_path_overlap_ratio: 0.35
+    near_path_coverage_ratio: 0.10
+  road_attention:
+    enabled: true
+    # Road-area risk should be reviewed more often than the normal slow road
+    # cadence, but not at obstacle-scan frequency.
+    risk_period_sec: 6.0
+    critical_period_sec: 4.0
+  periods_sec:
+    CRUISE:
+      road: [15.0, 20.0]
+      traffic_crosswalk: [2.0, 3.0]
+      obstacle_yolo: [0.4, 0.8]
+    CAUTION:
+      road: [12.0, 18.0]
+      traffic_crosswalk: [1.0, 2.0]
+      obstacle_yolo: [0.25, 0.6]
+    AVOID_OBSTACLE:
+      road: [15.0, 20.0]
+      traffic_crosswalk: [1.5, 3.0]
+      obstacle_yolo: [0.2, 0.4]
+    APPROACH_CROSSWALK:
+      road: [15.0, 20.0]
+      traffic_crosswalk: [0.5, 1.0]
+      obstacle_yolo: [0.5, 1.0]
+    WAIT_SIGNAL:
+      road: [20.0, 30.0]
+      traffic_crosswalk: [0.5, 0.8]
+      obstacle_yolo: [0.5, 1.0]
+    WAIT_RED_LIGHT:
+      road: [20.0, 30.0]
+      traffic_crosswalk: [0.5, 0.8]
+      obstacle_yolo: [0.5, 1.0]
+    READY_TO_CROSS:
+      road: [12.0, 18.0]
+      traffic_crosswalk: [0.3, 0.8]
+      obstacle_yolo: [0.3, 0.6]
+    CROSSING:
+      road: [12.0, 18.0]
+      traffic_crosswalk: [0.5, 1.0]
+      obstacle_yolo: [0.25, 0.5]
+    RECOVER:
+      road: [15.0, 20.0]
+      traffic_crosswalk: [1.5, 2.5]
+      obstacle_yolo: [0.4, 0.8]
+
+state_machine:
+  initial_state: CRUISE
+  red_over_green: true
+  green_requires_crosswalk: true
+  green_requires_path_clear: true
+  safety_overrides_crossing: true
+  recover_to_cruise_sec: 0.5
+  fusion_crosswalk_ttl_sec: 2.5
+  crosswalk_at_feet_y2: 0.82
+  max_direct_green_age_sec: 8.0
+  ready_to_cross_hold_sec: 0.8
+  crossing_min_hold_sec: 4.0
+  walkway_stale_sec: 18.0
+  walkway_missing_sec: 3.0
+  red_light_grace_sec: 6.0
+  signal_current_sec: 1.2
+  allow_direct_green_crossing: false
+  green_confirm_required: 2
+  green_confirm_required_at_feet: 1
+  red_to_green_stale_red_sec: 1.0
+  red_to_green_confirm_count: 3
+
+announcements:
+  enabled: true
+  global_min_gap_sec: 1.5
+  interrupt_min_gap_sec: 0.8
+  interrupt_priority_margin: 20
+  critical_repeat_cooldown_sec: 8.0
+  action_repeat_cooldown_sec: 30.0
+  warning_repeat_cooldown_sec: 8.0
+  info_repeat_cooldown_sec: 16.0
+  low_value_repeat_cooldown_sec: 25.0
+  ambient_repeat_cooldown_sec: 300.0
+  walkway_confirm_repeat_cooldown_sec: 90.0
+  post_crossing_signal_suppress_sec: 8.0
+  post_action_low_priority_suppress_sec: 3.0
+
+semantic_events:
+  default_ttl_sec: 2.0
+  crosswalk_ttl_sec: 4.0
+  signal_ttl_sec: 3.0
+  red_light_ttl_sec: 5.0
+  safety_ttl_sec: 2.5
+  path_ttl_sec: 2.0
+  intersection_ttl_sec: 3.0
+  require_confirmed: true
+  peripheral_obstacle_event: true
+  peripheral_obstacle_include_mid: true
+  crowded_obstacle_event: true
+  crowded_obstacle_min_count: 5
+  peripheral_person_event: true
+  peripheral_person_include_mid: true
+  intersection_ahead_event: true
+  intersection_require_walkway: true
+  intersection_max_missing_sec: 1.5
+  intersection_min_confidence: 0.035
+  intersection_min_box_area_ratio: 0.01
+  adaptive_confirmation:
+    enabled: true
+    # Uses real model run intervals, not frame counts. High-frequency road
+    # observations require repeated evidence; low-frequency observations can
+    # confirm from fewer hits so slow board-side inference does not become blind.
+    high_frequency_interval_sec: 0.8
+    low_frequency_interval_sec: 1.5
+    evidence_retention_sec: 6.0
+    rules:
+      RoadAreaAhead:
+        min_hits_high: 2
+        min_hits_mid: 2
+        min_hits_low: 1
+        window_sec: 1.4
+      PathUnclear:
+        min_hits_high: 2
+        min_hits_mid: 2
+        min_hits_low: 1
+        window_sec: 1.4
+      IntersectionAhead:
+        source_model: traffic_crosswalk_model
+        min_hits_high: 2
+        min_hits_mid: 2
+        min_hits_low: 1
+        window_sec: 1.4
+      PathLikelyClear:
+        min_hits_high: 2
+        min_hits_mid: 2
+        min_hits_low: 1
+        window_sec: 1.4
+        strong_single_hit: true
+        strong_path_coverage_ratio: 0.45
+        strong_path_overlap_ratio: 0.45
+      ObstacleAheadInPath:
+        min_hits_high: 2
+        min_hits_mid: 2
+        min_hits_low: 1
+        window_sec: 1.2
+        strong_single_hit: true
+        strong_box_area_ratio: 0.02
+        strong_path_overlap_ratio: 0.50
+        strong_path_coverage_ratio: 0.04
+      PersonAheadInPath:
+        min_hits_high: 2
+        min_hits_mid: 2
+        min_hits_low: 1
+        window_sec: 1.2
+        strong_single_hit: true
+        strong_box_area_ratio: 0.02
+        strong_path_overlap_ratio: 0.50
+        strong_path_coverage_ratio: 0.04

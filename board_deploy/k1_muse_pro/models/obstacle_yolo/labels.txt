@@ -1,0 +1,4 @@
+person
+vehicle_or_bike
+path_obstacle
+tree_or_vegetation

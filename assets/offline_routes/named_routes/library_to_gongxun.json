@@ -1,0 +1,196 @@
+{
+  "trip": {
+    "locations": [
+      {
+        "type": "break",
+        "lat": 39.73056,
+        "lon": 116.164489,
+        "side_of_street": "right",
+        "original_index": 0
+      },
+      {
+        "type": "break",
+        "lat": 39.72528,
+        "lon": 116.167589,
+        "original_index": 1
+      }
+    ],
+    "legs": [
+      {
+        "maneuvers": [
+          {
+            "type": 2,
+            "instruction": "Walk west.",
+            "verbal_succinct_transition_instruction": "Walk west.",
+            "verbal_pre_transition_instruction": "Walk west.",
+            "verbal_post_transition_instruction": "Continue for 60 meters.",
+            "bearing_after": 270,
+            "time": 45.597,
+            "length": 0.061,
+            "cost": 45.597,
+            "begin_shape_index": 0,
+            "end_shape_index": 4,
+            "travel_mode": "pedestrian",
+            "travel_type": "foot"
+          },
+          {
+            "type": 15,
+            "instruction": "Turn left onto the walkway.",
+            "verbal_transition_alert_instruction": "Turn left onto the walkway.",
+            "verbal_succinct_transition_instruction": "Turn left.",
+            "verbal_pre_transition_instruction": "Turn left onto the walkway.",
+            "verbal_post_transition_instruction": "Continue for 30 meters.",
+            "bearing_before": 269,
+            "bearing_after": 178,
+            "time": 20.47,
+            "length": 0.029,
+            "cost": 20.47,
+            "begin_shape_index": 4,
+            "end_shape_index": 6,
+            "rough": true,
+            "travel_mode": "pedestrian",
+            "travel_type": "foot"
+          },
+          {
+            "type": 15,
+            "instruction": "Turn left onto the walkway.",
+            "verbal_transition_alert_instruction": "Turn left onto the walkway.",
+            "verbal_succinct_transition_instruction": "Turn left. Then Turn right.",
+            "verbal_pre_transition_instruction": "Turn left onto the walkway. Then Turn right.",
+            "verbal_post_transition_instruction": "Continue for less than 10 meters.",
+            "bearing_before": 179,
+            "bearing_after": 90,
+            "time": 4.941,
+            "length": 0.007,
+            "cost": 4.941,
+            "begin_shape_index": 6,
+            "end_shape_index": 7,
+            "rough": true,
+            "verbal_multi_cue": true,
+            "travel_mode": "pedestrian",
+            "travel_type": "foot"
+          },
+          {
+            "type": 10,
+            "instruction": "Turn right.",
+            "verbal_transition_alert_instruction": "Turn right.",
+            "verbal_succinct_transition_instruction": "Turn right.",
+            "verbal_pre_transition_instruction": "Turn right.",
+            "verbal_post_transition_instruction": "Continue for 30 meters.",
+            "bearing_before": 90,
+            "bearing_after": 180,
+            "time": 21.764,
+            "length": 0.028,
+            "cost": 21.764,
+            "begin_shape_index": 7,
+            "end_shape_index": 10,
+            "travel_mode": "pedestrian",
+            "travel_type": "foot"
+          },
+          {
+            "type": 15,
+            "instruction": "Turn left onto 良乡东路.",
+            "verbal_transition_alert_instruction": "Turn left onto 良乡东路.",
+            "verbal_succinct_transition_instruction": "Turn left.",
+            "verbal_pre_transition_instruction": "Turn left onto 良乡东路.",
+            "verbal_post_transition_instruction": "Continue for 400 meters.",
+            "street_names": [
+              "良乡东路"
+            ],
+            "bearing_before": 180,
+            "bearing_after": 90,
+            "time": 301.0,
+            "length": 0.425,
+            "cost": 306.0,
+            "begin_shape_index": 10,
+            "end_shape_index": 16,
+            "travel_mode": "pedestrian",
+            "travel_type": "foot"
+          },
+          {
+            "type": 10,
+            "instruction": "Turn right onto 艺林北路.",
+            "verbal_transition_alert_instruction": "Turn right onto 艺林北路.",
+            "verbal_succinct_transition_instruction": "Turn right.",
+            "verbal_pre_transition_instruction": "Turn right onto 艺林北路.",
+            "verbal_post_transition_instruction": "Continue for 500 meters.",
+            "street_names": [
+              "艺林北路"
+            ],
+            "bearing_before": 90,
+            "bearing_after": 180,
+            "time": 374.058,
+            "length": 0.486,
+            "cost": 389.058,
+            "begin_shape_index": 16,
+            "end_shape_index": 23,
+            "travel_mode": "pedestrian",
+            "travel_type": "foot"
+          },
+          {
+            "type": 10,
+            "instruction": "Turn right.",
+            "verbal_transition_alert_instruction": "Turn right.",
+            "verbal_succinct_transition_instruction": "Turn right.",
+            "verbal_pre_transition_instruction": "Turn right.",
+            "verbal_post_transition_instruction": "Continue for 100 meters.",
+            "bearing_before": 180,
+            "bearing_after": 270,
+            "time": 76.57,
+            "length": 0.108,
+            "cost": 81.57,
+            "begin_shape_index": 23,
+            "end_shape_index": 27,
+            "travel_mode": "pedestrian",
+            "travel_type": "foot"
+          },
+          {
+            "type": 4,
+            "instruction": "You have arrived at your destination.",
+            "verbal_transition_alert_instruction": "You will arrive at your destination.",
+            "verbal_pre_transition_instruction": "You have arrived at your destination.",
+            "bearing_before": 270,
+            "time": 0.0,
+            "length": 0.0,
+            "cost": 0.0,
+            "begin_shape_index": 27,
+            "end_shape_index": 27,
+            "travel_mode": "pedestrian",
+            "travel_type": "foot"
+          }
+        ],
+        "summary": {
+          "has_time_restrictions": false,
+          "has_toll": false,
+          "has_highway": false,
+          "has_ferry": false,
+          "min_lat": 39.725319,
+          "min_lon": 116.163766,
+          "max_lat": 39.730194,
+          "max_lon": 116.168855,
+          "time": 844.403,
+          "length": 1.145,
+          "cost": 869.403
+        },
+        "shape": "s_}wjAqwbq|E?zOM`NAfF@~D~DKjIG?mDh@?zG?zD?AiF?sC?cGEi[OypBBqsCnFAn@?tJAvdCQvb@Ebq@Gl_@C?pH?lY?v_@?hI"
+      }
+    ],
+    "summary": {
+      "has_time_restrictions": false,
+      "has_toll": false,
+      "has_highway": false,
+      "has_ferry": false,
+      "min_lat": 39.725319,
+      "min_lon": 116.163766,
+      "max_lat": 39.730194,
+      "max_lon": 116.168855,
+      "time": 844.403,
+      "length": 1.145,
+      "cost": 869.403
+    },
+    "status_message": "Found route between points",
+    "status": 0,
+    "units": "kilometers",
+    "language": "en-US"
+  }
+}

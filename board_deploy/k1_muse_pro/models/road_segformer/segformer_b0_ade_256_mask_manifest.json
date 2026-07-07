@@ -1,0 +1,7 @@
+{
+  "model_dir": "E:\\risc_V_qianrushi\\pynq_zu_assistive_vision_course_design\\models\\segformer_b0_ade",
+  "output": "E:\\risc_V_qianrushi\\code\\assistive_vision_dual_model\\board_deploy\\k1_muse_pro\\models\\road_segformer\\segformer_b0_ade_256_mask.onnx",
+  "input_size": 256,
+  "opset": 18,
+  "output_kind": "segmentation_mask"
+}
