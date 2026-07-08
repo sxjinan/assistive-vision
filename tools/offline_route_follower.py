@@ -18,9 +18,9 @@ DEFAULT_STATUS_JSON = PROJECT_ROOT / "outputs" / "navigation" / "nav_status.json
 EARTH_RADIUS_M = 6_371_000.0
 
 ROUTE_NAME_OVERRIDES = {
-    "jingyuanb_to_dongqu_canteen": "静园B到东区饭堂",
-    "jingyuanb_to_tianjie": "静园B到天街",
-    "library_to_gongxun": "图书馆到工训楼",
+    "route_1": "路线1",
+    "route_2": "路线2",
+    "route_3": "路线3",
 }
 
 
@@ -108,7 +108,7 @@ def main() -> int:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Board-local offline route follower using precomputed Valhalla routes.")
-    parser.add_argument("--route-id", help="Route JSON stem under --route-dir, for example jingyuanb_to_tianjie.")
+    parser.add_argument("--route-id", help="Route JSON stem under --route-dir, for example route_2.")
     parser.add_argument("--route-json", type=Path, help="Explicit precomputed Valhalla route JSON.")
     parser.add_argument("--route-dir", type=Path, default=DEFAULT_ROUTE_DIR, help="Directory containing precomputed route JSON files.")
     parser.add_argument("--pois", type=Path, default=DEFAULT_POIS, help="POI JSON with WGS84 coordinates.")

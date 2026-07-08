@@ -89,13 +89,13 @@
           },
           {
             "type": 15,
-            "instruction": "Turn left onto 良乡东路.",
-            "verbal_transition_alert_instruction": "Turn left onto 良乡东路.",
+            "instruction": "Turn left onto 道路1.",
+            "verbal_transition_alert_instruction": "Turn left onto 道路1.",
             "verbal_succinct_transition_instruction": "Turn left.",
-            "verbal_pre_transition_instruction": "Turn left onto 良乡东路.",
+            "verbal_pre_transition_instruction": "Turn left onto 道路1.",
             "verbal_post_transition_instruction": "Continue for 400 meters.",
             "street_names": [
-              "良乡东路"
+              "道路1"
             ],
             "bearing_before": 180,
             "bearing_after": 90,
@@ -109,13 +109,13 @@
           },
           {
             "type": 10,
-            "instruction": "Turn right onto 艺林北路.",
-            "verbal_transition_alert_instruction": "Turn right onto 艺林北路.",
+            "instruction": "Turn right onto 道路2.",
+            "verbal_transition_alert_instruction": "Turn right onto 道路2.",
             "verbal_succinct_transition_instruction": "Turn right.",
-            "verbal_pre_transition_instruction": "Turn right onto 艺林北路.",
+            "verbal_pre_transition_instruction": "Turn right onto 道路2.",
             "verbal_post_transition_instruction": "Continue for 500 meters.",
             "street_names": [
-              "艺林北路"
+              "道路2"
             ],
             "bearing_before": 90,
             "bearing_after": 180,

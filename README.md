@@ -78,7 +78,7 @@ SAVE_VIDEO=1 MAX_FRAMES=300 bash run_csi_kms.sh
 
 ```bash
 python3 tools/offline_route_follower.py \
-  --route assets/offline_routes/named_routes/jingyuanb_to_dongqu_canteen.json \
+  --route assets/offline_routes/named_routes/route_1.json \
   --status-json /tmp/nav_status.json
 
 python3 app_dual_model.py \

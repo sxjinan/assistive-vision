@@ -106,13 +106,13 @@
           },
           {
             "type": 15,
-            "instruction": "Turn left onto 良乡东路.",
-            "verbal_transition_alert_instruction": "Turn left onto 良乡东路.",
+            "instruction": "Turn left onto 道路1.",
+            "verbal_transition_alert_instruction": "Turn left onto 道路1.",
             "verbal_succinct_transition_instruction": "Turn left.",
-            "verbal_pre_transition_instruction": "Turn left onto 良乡东路.",
+            "verbal_pre_transition_instruction": "Turn left onto 道路1.",
             "verbal_post_transition_instruction": "Continue for 1 kilometer.",
             "street_names": [
-              "良乡东路"
+              "道路1"
             ],
             "bearing_before": 180,
             "bearing_after": 90,
